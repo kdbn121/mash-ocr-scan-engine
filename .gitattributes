@@ -1,0 +1,3 @@
+*.onnx binary
+*.bundle.js linguist-generated
+* text=auto eol=lf

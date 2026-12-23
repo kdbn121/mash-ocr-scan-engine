@@ -1,0 +1,8 @@
+node_modules/
+dist/
+models/uvdoc.onnx
+models/medium/
+*.log
+.env*
+*.scan.*
+.DS_Store

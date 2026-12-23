@@ -1,0 +1,49 @@
+{
+  "name": "mash-ocr-scan-engine",
+  "version": "1.0.0",
+  "description": "Document scanner and OCR: finds and straightens pages, lets people move the corners, reads text and fields. Runs on your own machine.",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "scan": "node src/cli.js",
+    "test": "node --test tests/*.test.js",
+    "test:ui": "node tests/ui.mjs",
+    "bench": "node tests/bench.js",
+    "build": "node scripts/build.js",
+    "build:static": "node scripts/build.js --static",
+    "models:flatten": "node scripts/get-models.js flatten",
+    "models:medium": "node scripts/get-models.js medium",
+    "fast": "npm install --no-save onnxruntime-node@1.31.1"
+  },
+  "dependencies": {
+    "@napi-rs/canvas": "^1.2.1",
+    "@tesseract.js-data/ben": "^1.0.0",
+    "@tesseract.js-data/eng": "^1.0.0",
+    "heic-decode": "^2.1.0",
+    "jpeg-js": "^0.4.4",
+    "mrz": "^5.0.2",
+    "onnxruntime-web": "^1.31.1",
+    "pdfjs-dist": "^6.5.438",
+    "pngjs": "^7.0.0",
+    "tesseract.js": "^7.0.0",
+    "zxing-wasm": "^3.1.9"
+  },
+  "type": "module",
+  "devDependencies": {
+    "@fontsource/noto-sans-bengali": "^5.3.1",
+    "esbuild": "^0.28.2",
+    "playwright-core": "^1.66.1"
+  },
+  "private": true,
+  "exports": {
+    ".": "./src/index.js",
+    "./server": "./src/server.js",
+    "./fields": "./src/fields/index.js"
+  },
+  "bin": {
+    "mash-scan": "./src/cli.js"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}
