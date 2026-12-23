@@ -43,10 +43,11 @@ export function checkQuad(q, w, h) {
   return c;
 }
 
-/** model: 'small' (included) or 'medium' (npm run models:medium). prefer: 'auto' | 'native' | 'wasm'. */
-export async function createScanner({ models = MODELS_DIR, model = 'small', prefer = 'auto', threads = 0, idleMs = 5 * 60_000 } = {}) {
+/** model: 'small' (included) or 'medium' (npm run models:medium). prefer: 'auto' | 'native' | 'wasm'.
+ *  lowMemory: for small servers. Lines are read one at a time, no spare memory is kept, no second reader. */
+export async function createScanner({ models = MODELS_DIR, model = 'small', prefer = 'auto', threads = 0, idleMs = 5 * 60_000, lowMemory = false } = {}) {
   const { ort, name } = await runtime(prefer);
-  const nets = new Nets(ort, async (f) => new Uint8Array(await fs.readFile(path.join(models, model === 'medium' && /^(det|rec)\./.test(f) ? 'medium' : '', f))), { executionProviders: [name === 'native' ? 'cpu' : 'wasm'], logSeverityLevel: 3, ...(threads ? { intraOpNumThreads: threads } : {}) });
+  const nets = new Nets(ort, async (f) => new Uint8Array(await fs.readFile(path.join(models, model === 'medium' && /^(det|rec)\./.test(f) ? 'medium' : '', f))), { executionProviders: [name === 'native' ? 'cpu' : 'wasm'], logSeverityLevel: 3, ...(threads ? { intraOpNumThreads: threads } : {}), ...(lowMemory ? { enableCpuMemArena: false, enableMemPattern: false } : {}) }, lowMemory ? { batch: 1, maxSide: 1280 } : {});
   const has = async (f) => fs.access(path.join(models, f)).then(() => true, () => false);
   const tess = new Map(); let idle = null, zxing = null, chain = Promise.resolve();
 
@@ -92,7 +93,7 @@ export async function createScanner({ models = MODELS_DIR, model = 'small', pref
    *   codes true to read QR and barcodes, now, context (see crosscheck.js), onProgress.
    */
   async function scanNow(input, opts = {}) {
-    const { type = 'auto', lang = 'eng', quality = 'best', codes = false, now, context, onProgress = () => {}, tesseract: useTess = quality === 'best' } = opts;
+    const { type = 'auto', lang = 'eng', quality = 'best', codes = false, now, context, onProgress = () => {}, tesseract: useTess = quality === 'best' && !lowMemory } = opts;
     if (!/^[a-z_]{3,12}(\+[a-z_]{3,12})*$/i.test(lang)) throw new Error(`Bad language: ${lang}`);
     const docs = input?.data && input.w ? [{ image: input, text: '' }] : await openDocument(input, opts), pages = [];
     const other = otherScript(lang);

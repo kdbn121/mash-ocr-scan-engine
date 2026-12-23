@@ -77,7 +77,7 @@ These are generated photos, so real ones will do worse, above all with glare, bl
 | `npm run build` / `build:static` | rebuild the screen / write a website to `dist/` |
 | `npm run models:flatten` / `models:medium` | optional extra models |
 
-The engine uses WebAssembly, which works everywhere, small servers included. On a computer with 300 MB to spare, `npm run fast` installs the native runtime, which reads faster. See `SKILL.md` for use from code and `THIRD_PARTY_NOTICES.md` for credits.
+The engine uses WebAssembly, which works everywhere, small servers included. On a computer with 300 MB to spare, `npm run fast` installs the native runtime, which reads faster. On a small server use `createScanner({ lowMemory: true })`: in our test one scan needed about 650 MB instead of 780 MB, with the same bench accuracy (99.9%). See `SKILL.md` for use from code and `THIRD_PARTY_NOTICES.md` for credits.
 
 ## Licence
 

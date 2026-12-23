@@ -5,7 +5,7 @@ import { convexHull, minAreaRect, rectCorners, orderQuad, dist } from './geometr
 
 export class Nets {
   /** load(name) returns the bytes of models/<name>. Networks open on first use only. */
-  constructor(ort, load, sessionOptions = {}) { this.ort = ort; this.load = load; this.opts = sessionOptions; this.open = new Map(); }
+  constructor(ort, load, sessionOptions = {}, { batch = 6, maxSide = 1600 } = {}) { this.batch = batch; this.maxSide = maxSide; this.ort = ort; this.load = load; this.opts = sessionOptions; this.open = new Map(); }
 
   async session(name) {
     if (!this.open.has(name)) {
@@ -74,7 +74,7 @@ export class Nets {
   }
 
   /** Every line of text on the page (PP-OCRv6 detector): [{ quad, score }]. */
-  async detect(img, { maxSide = 1600, minSide = 736, thresh = 0.3, boxThresh = 0.5, unclip = 1.6 } = {}) {
+  async detect(img, { maxSide = this.maxSide, minSide = 736, thresh = 0.3, boxThresh = 0.5, unclip = 1.6 } = {}) {
     let k = Math.min(1, maxSide / Math.max(img.w, img.h));
     if (Math.min(img.w, img.h) * k < minSide) k = Math.min(minSide / Math.min(img.w, img.h), maxSide / Math.max(img.w, img.h), 3);
     const w = Math.max(32, Math.round(img.w * k / 32) * 32), h = Math.max(32, Math.round(img.h * k / 32) * 32), r = resize(img, w, h);
@@ -85,7 +85,7 @@ export class Nets {
   }
 
   /** Reads cropped lines (PP-OCRv6 recogniser): [{ text, confidence, chars: [{ c, p, x }] }], x = 0..1 along the line. */
-  async read(crops, { batch = 6 } = {}) {
+  async read(crops, { batch = this.batch } = {}) {
     const dict = await this.dictionary(), order = crops.map((c, i) => i).sort((a, b) => crops[a].w / crops[a].h - crops[b].w / crops[b].h), res = new Array(crops.length);
     for (let s = 0; s < order.length; s += batch) {
       const ids = order.slice(s, s + batch), H = 48;

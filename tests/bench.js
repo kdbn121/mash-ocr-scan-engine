@@ -5,9 +5,9 @@ import { createScanner } from '../src/index.js';
 import { editDistance } from '../src/core/reader.js';
 import { CASES, photograph } from './samples.js';
 
-const args = process.argv.slice(2), quality = args.includes('fast') ? 'fast' : 'best', pick = args.find((a) => !['fast', 'wasm', 'medium', 'strict'].includes(a));
+const args = process.argv.slice(2), quality = args.includes('fast') ? 'fast' : 'best', pick = args.find((a) => !['fast', 'wasm', 'medium', 'strict', 'low'].includes(a));
 const norm = (s) => s.normalize('NFC').replace(/\s+/g, '').replace(/[–—]/g, '-');
-const s = await createScanner({ prefer: args.includes('wasm') ? 'wasm' : 'auto', model: args.includes('medium') ? 'medium' : 'small' }), NOW = new Date('2026-12-20T12:00:00Z');
+const s = await createScanner({ prefer: args.includes('wasm') ? 'wasm' : 'auto', lowMemory: args.includes('low'), model: args.includes('medium') ? 'medium' : 'small' }), NOW = new Date('2026-12-20T12:00:00Z');
 let ce = 0, cn = 0, fo = 0, fn = 0, ms = 0, n = 0, cOk = 0, fail = 0; const eng = [0, 0];
 for (const [name, o] of CASES) {
   if (pick && name !== pick) continue;

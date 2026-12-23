@@ -1,6 +1,6 @@
 {
   "name": "mash-ocr-scan-engine",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Document scanner and OCR: finds and straightens pages, lets people move the corners, reads text and fields. Runs on your own machine.",
   "main": "src/index.js",
   "scripts": {
