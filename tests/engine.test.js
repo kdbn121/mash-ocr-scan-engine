@@ -64,3 +64,10 @@ test('barcodes are read', async () => {
 test('a Bangla page comes out upright whichever way it was photographed', async () => {
   for (const turn of [0, 90, 180, 270]) { const p = photograph('bangla', { ...small, seed: 20, turn }), a = await scanner.align(p.image, { lang: 'ben' }); assert.equal(a.turn, (360 - turn) % 360, `turned ${turn}`); }
 });
+
+test('threads: the scanner uses no more threads than the processor time it really gets', async () => {
+  const { realCores } = await import('../src/cpu.js'), { execFileSync } = await import('node:child_process');
+  const n = await realCores(4, 200); assert.ok(n >= 1 && n <= 4);
+  let one; try { one = execFileSync('taskset', ['-c', '0', process.execPath, '-e', `require('os').availableParallelism=()=>4;import(${JSON.stringify(new URL('../src/cpu.js', import.meta.url).href)}).then(async m=>console.log(await m.realCores()))`]).toString().trim(); } catch { return; } // no taskset here
+  assert.equal(one, '1');
+});

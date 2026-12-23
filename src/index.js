@@ -19,6 +19,7 @@ import { readPage } from './core/reader.js';
 import { upright } from './core/upright.js';
 import { makePdf } from './core/pdfout.js';
 import { readFields } from './fields/index.js';
+import { realCores } from './cpu.js';
 import { openDocument, toJpeg, toPng } from './input.js';
 
 export const MODELS_DIR = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'models');
@@ -26,10 +27,10 @@ export { readFields, classifyDocument, findEntities, READER_NAMES } from './fiel
 export { FILTERS, makePdf, toJpeg, toPng, openDocument };
 
 // The fast native runtime when it is installed, else the WebAssembly one (works on shared hosting).
-async function runtime(prefer) {
+async function runtime(prefer, threads) {
   if (prefer !== 'wasm') try { const m = await import('onnxruntime-node'); return { ort: m.default || m, name: 'native' }; } catch (e) { if (prefer === 'native') throw e; }
-  const m = await import('onnxruntime-web'), ort = m.default?.InferenceSession ? m.default : m; ort.env.wasm.numThreads = Math.min(4, os.availableParallelism()); ort.env.logLevel = 'error';
-  return { ort, name: 'wasm' };
+  const m = await import('onnxruntime-web'), ort = m.default?.InferenceSession ? m.default : m; ort.env.wasm.numThreads = threads || await realCores(); ort.env.logLevel = 'error';
+  return { ort, name: 'wasm', threads: ort.env.wasm.numThreads };
 }
 
 // Languages the main reading network does not know: Tesseract reads these.
@@ -44,9 +45,10 @@ export function checkQuad(q, w, h) {
 }
 
 /** model: 'small' (included) or 'medium' (npm run models:medium). prefer: 'auto' | 'native' | 'wasm'.
+ *  threads: 0 = measure what this computer really gives (WebAssembly) or let the runtime choose (native).
  *  lowMemory: for small servers. Lines are read one at a time, no spare memory is kept, no second reader. */
 export async function createScanner({ models = MODELS_DIR, model = 'small', prefer = 'auto', threads = 0, idleMs = 5 * 60_000, lowMemory = false } = {}) {
-  const { ort, name } = await runtime(prefer);
+  const { ort, name, threads: used } = await runtime(prefer, threads);
   const nets = new Nets(ort, async (f) => new Uint8Array(await fs.readFile(path.join(models, model === 'medium' && /^(det|rec)\./.test(f) ? 'medium' : '', f))), { executionProviders: [name === 'native' ? 'cpu' : 'wasm'], logSeverityLevel: 3, ...(threads ? { intraOpNumThreads: threads } : {}), ...(lowMemory ? { enableCpuMemArena: false, enableMemPattern: false } : {}) }, lowMemory ? { batch: 1, maxSide: 1280 } : {});
   const has = async (f) => fs.access(path.join(models, f)).then(() => true, () => false);
   const tess = new Map(); let idle = null, zxing = null, chain = Promise.resolve();
@@ -126,7 +128,7 @@ export async function createScanner({ models = MODELS_DIR, model = 'small', pref
   async function release() { clearTimeout(idle); await nets.close(); for (const w of tess.values()) { try { await (await w).terminate(); } catch { /* already gone */ } } tess.clear(); }
 
   return {
-    runtime: name, nets,
+    runtime: name, threads: used, nets,
     scan: (input, opts) => queued(() => scanNow(input, opts)),
     align: (img, opts) => queued(() => align(img, opts)),
     findCorners: (img) => queued(() => detectCorners(img)),
