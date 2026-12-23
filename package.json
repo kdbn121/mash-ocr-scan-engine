@@ -45,5 +45,11 @@
   },
   "engines": {
     "node": ">=22"
+  },
+  "license": "MIT",
+  "author": "MASH (kdbn121)",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kdbn121/mash-ocr-scan-engine.git"
   }
 }

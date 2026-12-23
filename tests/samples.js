@@ -27,6 +27,7 @@ export const DOCS = {
 export function rng(seed) { let a = seed >>> 0; return () => { a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 
 export function drawDoc(name) {
+  if (typeof name === 'object') return name; // a ready-made page picture { w, h, data, text }
   const d = DOCS[name], c = createCanvas(d.w, d.h), x = c.getContext('2d'); x.fillStyle = d.bg || '#fbfaf6'; x.fillRect(0, 0, d.w, d.h);
   if (d.type === 'uk_licence' || d.type === 'mrz') { x.fillStyle = '#9aa3ad'; x.fillRect(60, 150, 300, 390); x.fillStyle = '#6d7680'; x.beginPath(); x.arc(210, 300, 80, 0, 7); x.fill(); x.fillRect(110, 400, 200, 140); }
   let y = d.h > 1000 ? 150 : 90; const text = []; x.fillStyle = '#1b1b1f';
@@ -35,8 +36,8 @@ export function drawDoc(name) {
 }
 
 /** A photo of the document: desk, angle, soft shadow, uneven light, slight blur and sensor noise. */
-export function photograph(name, { seed = 1, desk = 'wood', tilt = 0.12, spin = 8, shadow = 0.45, noise = 7, blur = 0, turn = 0, W = 2000, H = 2600, bend = 0 } = {}) {
-  const doc = drawDoc(name), R = rng(seed), land = doc.w > doc.h; if (land !== (turn % 180 !== 0) ) [W, H] = [Math.max(W, H), Math.min(W, H)];
+export function photograph(name, { seed = 1, desk = 'wood', tilt = 0.12, spin = 8, shadow = 0.45, noise = 7, blur = 0, turn = 0, W = 2000, H = 2600, bend = 0, fixed = false } = {}) {
+  const doc = drawDoc(name), R = rng(seed), land = doc.w > doc.h; if (!fixed && land !== (turn % 180 !== 0)) [W, H] = [Math.max(W, H), Math.min(W, H)];
   const rw = turn % 180 ? doc.h : doc.w, rh = turn % 180 ? doc.w : doc.h, s = 0.78 * Math.min(W / rw, H / rh), a = (R() * 2 - 1) * spin * Math.PI / 180, j = () => (R() * 2 - 1) * tilt * Math.min(rw, rh) * s * 0.5;
   const base = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([u, v]) => { const X = u * rw * s / 2, Y = v * rh * s / 2; return [W / 2 + X * Math.cos(a) - Y * Math.sin(a) + j(), H / 2 + X * Math.sin(a) + Y * Math.cos(a) + j()]; });
   const k = turn / 90, src = [0, 1, 2, 3].map((i) => [[0, 0], [doc.w, 0], [doc.w, doc.h], [0, doc.h]][(i - k + 4) % 4]); // turned page: which paper corner is at each photo corner
@@ -52,7 +53,7 @@ export function photograph(name, { seed = 1, desk = 'wood', tilt = 0.12, spin = 
   }
   let img = { w: W, h: H, data };
   if (blur) { const c = createCanvas(W, H), x = c.getContext('2d'), d = x.createImageData(W, H); d.data.set(data); x.putImageData(d, 0, 0); const c2 = createCanvas(W, H), x2 = c2.getContext('2d'); x2.filter = `blur(${blur}px)`; x2.drawImage(c, 0, 0); img = { w: W, h: H, data: x2.getImageData(0, 0, W, H).data }; }
-  return { image: img, corners: base, text: doc.text, fields: DOCS[name].fields, type: DOCS[name].type || 'text', lang: DOCS[name].lang || 'eng' };
+  return { image: img, corners: base, text: doc.text, fields: DOCS[name]?.fields, type: DOCS[name]?.type || 'text', lang: DOCS[name]?.lang || 'eng' };
 }
 
 export const CASES = [

@@ -10,12 +10,13 @@ import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { Nets, cropLine } from './core/nets.js';
+import { Nets } from './core/nets.js';
 import { findPage } from './core/pagefind.js';
 import { straighten, rotate90 } from './core/image.js';
-import { level, applyFilter, photoQuality, forReading, FILTERS } from './core/enhance.js';
+import { level, applyFilter, photoQuality, FILTERS } from './core/enhance.js';
 import { orderQuad, isConvex, polyArea } from './core/geometry.js';
 import { readPage } from './core/reader.js';
+import { upright } from './core/upright.js';
 import { makePdf } from './core/pdfout.js';
 import { readFields } from './fields/index.js';
 import { openDocument, toJpeg, toPng } from './input.js';
@@ -30,6 +31,9 @@ async function runtime(prefer) {
   const m = await import('onnxruntime-web'), ort = m.default?.InferenceSession ? m.default : m; ort.env.wasm.numThreads = Math.min(4, os.availableParallelism()); ort.env.logLevel = 'error';
   return { ort, name: 'wasm' };
 }
+
+// Languages the main reading network does not know: Tesseract reads these.
+const OTHER = new Set(['ben', 'asm', 'hin', 'mar', 'nep', 'guj', 'pan', 'tam', 'tel', 'kan', 'mal', 'sin', 'ara', 'fas', 'urd', 'heb', 'tha', 'rus', 'ukr', 'ell', 'kor']), otherScript = (lang) => lang.split('+').some((l) => OTHER.has(l));
 
 /** Checks corners that came from a person or an app before they are used. */
 export function checkQuad(q, w, h) {
@@ -56,30 +60,20 @@ export async function createScanner({ models = MODELS_DIR, model = 'small', pref
   }
   const second = (lang) => async (crops) => { const w = await tesseract(lang), out = []; for (const c of crops) { const r = await w.recognize(toPng(c)); out.push({ text: (r.data.text || '').replace(/\s+/g, ' ').trim(), confidence: (r.data.confidence || 0) / 100 }); } return out; };
 
-  // Which way up: the orientation network, then proof by reading a few lines.
-  async function upright(img) {
-    const o = await nets.orientation(img);
-    if (o.confidence > 0.97 && o.turn === 0) return { img, turn: 0 };
-    const probe = async (t) => { const r = rotate90(img, t), c = forReading(r), b = (await nets.detect(c, { maxSide: 960 })).sort((a, z) => z.score - a.score).slice(0, 6); if (!b.length) return { t, r, s: 0 }; const x = await nets.read(b.map((q) => cropLine(c, q.quad))); return { t, r, s: x.reduce((n, l) => n + l.confidence * Math.min(12, l.text.length), 0) / x.reduce((n, l) => n + Math.max(1, Math.min(12, l.text.length)), 0) }; };
-    const order = [o.turn, (o.turn + 180) % 360, (o.turn + 90) % 360, (o.turn + 270) % 360]; let best = null;
-    for (const t of order) { const p = await probe(t); if (!best || p.s > best.s + 0.03) best = p; if (best.s > 0.93) break; }
-    return { img: best.r, turn: best.t };
-  }
-
   async function detectCorners(img) { return findPage(img, (i) => nets.corners(i), (i) => nets.detect(i, { maxSide: 960, minSide: 480 })); }
 
   /**
    * One photo to one straight page. corners: 'auto', 'none', or 4 points a person placed.
    * turn: 'auto' or 0 / 90 / 180 / 270 (clockwise, after straightening). flatten: remove curl and folds.
    */
-  async function align(img, { corners = 'auto', turn = 'auto', paper = 'auto', flatten = false, autoLevel = true } = {}) {
+  async function align(img, { corners = 'auto', turn = 'auto', paper = 'auto', flatten = false, autoLevel = true, lang = 'eng' } = {}) {
     let found = { quad: [[0, 0], [img.w, 0], [img.w, img.h], [0, img.h]], confidence: 1, method: 'none', needsReview: false };
     if (Array.isArray(corners)) found = { quad: checkQuad(corners, img.w, img.h), confidence: 1, method: 'manual', needsReview: false };
     else if (corners === 'auto') found = await detectCorners(img);
     let page = found.method === 'none' || found.method === 'whole photo' ? img : straighten(img, found.quad, { paper });
     if (flatten === true) { if (!(await has('uvdoc.onnx'))) throw new Error('The flattening model is not installed. Run: npm run models:flatten'); page = { ...(await nets.dewarp(page)), paper: page.paper }; }
     const paperName = page.paper || null; let used = 0;
-    if (turn === 'auto') { const u = await upright(page); page = u.img; used = u.turn; } else { used = ((Number(turn) || 0) % 360 + 360) % 360; page = rotate90(page, used); }
+    if (turn === 'auto') { const u = await upright(nets, page, { second: otherScript(lang) ? second(lang) : null }); page = u.img; used = u.turn; } else { used = ((Number(turn) || 0) % 360 + 360) % 360; page = rotate90(page, used); }
     let skew = 0; if (autoLevel) { const l = level(page); skew = l.skew; page = l; }
     return { image: { w: page.w, h: page.h, data: page.data }, corners: found.quad.map((p) => p.map((v) => Math.round(v * 10) / 10)), cornerConfidence: Math.round(found.confidence * 100) / 100, method: found.method, needsReview: found.needsReview, turn: used, tilt: skew, paper: paperName };
   }
@@ -101,7 +95,7 @@ export async function createScanner({ models = MODELS_DIR, model = 'small', pref
     const { type = 'auto', lang = 'eng', quality = 'best', codes = false, now, context, onProgress = () => {}, tesseract: useTess = quality === 'best' } = opts;
     if (!/^[a-z_]{3,12}(\+[a-z_]{3,12})*$/i.test(lang)) throw new Error(`Bad language: ${lang}`);
     const docs = input?.data && input.w ? [{ image: input, text: '' }] : await openDocument(input, opts), pages = [];
-    const other = lang.split('+').some((l) => ['ben', 'asm', 'hin', 'mar', 'nep', 'guj', 'pan', 'tam', 'tel', 'kan', 'mal', 'sin', 'ara', 'fas', 'urd', 'heb', 'tha', 'rus', 'ukr', 'ell', 'kor'].includes(l));
+    const other = otherScript(lang);
     for (const [i, d] of docs.entries()) {
       onProgress(`page ${i + 1} of ${docs.length}: aligning`);
       const c = Array.isArray(opts.corners) && Array.isArray(opts.corners[0]?.[0]) ? opts.corners[i] ?? 'auto' : opts.corners ?? (d.pdf ? 'none' : 'auto');

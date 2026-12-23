@@ -1,0 +1,87 @@
+<!doctype html><meta charset="utf-8"><title>Demo film</title>
+<style>
+*{box-sizing:border-box;margin:0}body{width:1920px;height:1080px;overflow:hidden;background:#111c18;color:#f4f1e8;font-family:"Inter Display",Inter,sans-serif}
+#stage,.scene{position:absolute;inset:0;overflow:hidden}.scene{display:none}
+h1{font-weight:800;letter-spacing:-.03em;line-height:1.02}.line{overflow:hidden;padding-bottom:.12em}.line>span{display:inline-block}
+#caption{position:absolute;left:160px;top:40px;font-weight:700;font-size:56px;letter-spacing:-.02em;white-space:nowrap}
+#win{position:absolute;left:160px;top:142px;width:1600px;height:900px;border-radius:14px;overflow:hidden;background:#fff}
+#cam{position:absolute;left:0;top:0;width:1440px;height:810px;transform-origin:0 0}#cam img{position:absolute;inset:0;width:1440px;height:810px}
+#beam{position:absolute;height:3px;background:#2fd39a}#wash{position:absolute;background:#2fd39a33}
+#cursor{position:absolute;width:44px;height:60px;transform-origin:4px 3px;filter:drop-shadow(0 3px 5px #0007)}#ring{position:absolute;border:5px solid #2fd39a;border-radius:50%}
+.warp{position:absolute;left:0;top:0;transform-origin:0 0}
+.doc{position:absolute;top:290px;width:384px;height:640px;border-radius:10px;overflow:hidden;background:#0b1310}.doc div{position:absolute;inset:0;background-size:contain;background-position:center;background-repeat:no-repeat}.doc .a{background-size:cover}
+.name{position:absolute;top:952px;font-weight:600;font-size:34px}
+.num{font-weight:800;font-size:150px;letter-spacing:-.045em;line-height:1;font-variant-numeric:tabular-nums}
+</style>
+<div id="stage">
+<div class="scene" id="hero"><img id="photo" style="position:absolute;left:516px;top:0;width:1404px;height:1080px"><div id="shade" style="position:absolute;left:516px;top:0;width:1404px;height:1080px;background:#111c18"></div><svg id="edge" width="1920" height="1080" style="position:absolute;inset:0"><path fill="none" stroke="#2fd39a" stroke-width="6" stroke-linejoin="round" pathLength="1" stroke-dasharray="1 1"/></svg><img class="warp" id="raw"><img class="warp" id="clean"><h1 id="h1a" style="position:absolute;left:96px;top:380px;font-size:80px"></h1><h1 id="h1b" style="position:absolute;left:96px;top:380px;font-size:80px"></h1></div>
+<div class="scene" id="title"><h1 id="t1" style="position:absolute;left:160px;top:330px;font-size:190px"></h1><div id="t2" style="position:absolute;left:168px;top:770px;font-size:52px;font-weight:500;color:#b9c9c1"></div></div>
+<div class="scene" id="app"><div id="caption"></div><div id="win"><div id="cam"><div id="under"></div><div id="over"></div><div id="wash"></div><div id="beam"></div></div></div><div id="ring"></div><svg id="cursor" viewBox="0 0 22 30"><path d="M2 1.5v22l5.4-5 3.6 8.6 4.2-1.8-3.6-8.4 7.4-.5z" fill="#111" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"/></svg></div>
+<div class="scene" id="docs"><h1 id="d1" style="position:absolute;left:96px;top:84px;font-size:92px"></h1></div>
+<div class="scene" id="phone"><h1 id="p1" style="position:absolute;left:160px;top:340px;font-size:120px"></h1><div id="p2" style="position:absolute;left:166px;top:680px;font-size:46px;font-weight:500;color:#b9c9c1"></div><div id="ph" style="position:absolute;left:1230px;top:70px;width:462px;height:962px;border-radius:58px;background:#050907;border:2px solid #3b4a44;padding:16px"><img style="width:100%;height:100%;border-radius:42px;object-fit:cover;object-position:top"></div></div>
+<div class="scene" id="nums"><h1 id="n0" style="position:absolute;left:160px;top:130px;font-size:92px"></h1><div id="ng" style="position:absolute;left:160px;top:400px;display:grid;grid-template-columns:640px 520px 440px;row-gap:14px;font-size:40px;font-weight:500;color:#b9c9c1"><div class="num" style="color:#f4f1e8"></div><div class="num" style="color:#f4f1e8"></div><div class="num" style="color:#f4f1e8"></div><div>letters read right</div><div>fields exactly right</div><div>pages found</div></div><div id="n2" style="position:absolute;left:160px;top:850px;font-size:34px;color:#8fa39a">Measured on 20 computer-made test photos. Real photos can be harder.</div></div>
+<div class="scene" id="end"><div id="e0" style="position:absolute;left:160px;top:236px;font:600 68px 'JetBrains Mono';color:#2fd39a;white-space:pre"></div><h1 id="e1" style="position:absolute;left:160px;top:400px;font-size:150px"></h1><div id="e2" style="position:absolute;left:166px;top:800px;font-size:44px;font-weight:500;line-height:1.5;color:#b9c9c1"></div></div>
+</div>
+<script>
+const $ = (s) => document.querySelector(s), clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), mix = (a, b, k) => a + (b - a) * k, D = new URLSearchParams(location.search).get('dir') || './';
+const seg = (t, a, d) => clamp((t - a) / d), out = (k) => 1 - (1 - k) ** 4, io = (k) => k < 0.5 ? 4 * k ** 3 : 1 - (-2 * k + 2) ** 3 / 2, src = (n) => D + n;
+const LENGTH = 64; let S, cache = {};
+const show = (id) => document.querySelectorAll('.scene').forEach((e) => { e.style.display = e.id === id ? 'block' : 'none'; });
+// Words rise into place line by line and leave upwards.
+function words(el, lines, t, a, z = 1e9) { const key = lines.join('|'); if (el.dataset.k !== key) { el.dataset.k = key; el.innerHTML = lines.map((l) => `<div class="line"><span>${l}</span></div>`).join(''); } [...el.querySelectorAll('span')].forEach((s, i) => { const k = out(seg(t, a + i * 0.09, 0.7)), g = io(seg(t, z, 0.35)); s.style.transform = `translateY(${(1 - k) * 115 - g * 115}%)`; }); }
+// The CSS matrix that puts a w by h picture onto four points.
+function onto(w, h, q) {
+  const [[x0, y0], [x1, y1], [x2, y2], [x3, y3]] = q, dx1 = x1 - x2, dx2 = x3 - x2, sx = x0 - x1 + x2 - x3, dy1 = y1 - y2, dy2 = y3 - y2, sy = y0 - y1 + y2 - y3, den = dx1 * dy2 - dx2 * dy1, g = (sx * dy2 - dx2 * sy) / den, k = (dx1 * sy - sx * dy1) / den;
+  return `matrix3d(${[(x1 - x0 + g * x1) / w, (y1 - y0 + g * y1) / w, 0, g / w, (x3 - x0 + k * x3) / h, (y3 - y0 + k * y3) / h, 0, k / h, 0, 0, 1, 0, x0, y0, 0, 1]})`;
+}
+function hero(t) {
+  show('hero'); const q = S.photoQuad.map(([x, y]) => [516 + x * 0.54, y * 0.54]), [w, h] = S.page, H = 960, W = H * w / h, X = 1218 - W / 2, flat = [[X, 60], [X + W, 60], [X + W, 60 + H], [X, 60 + H]], k = io(seg(t, 2.7, 1.1));
+  const now = q.map((p, i) => [mix(p[0], flat[i][0], k), mix(p[1], flat[i][1], k)]);
+  $('#shade').style.opacity = mix(1, 0, out(seg(t, 0, 0.6))) + io(seg(t, 2.6, 0.9)); $('#edge path').setAttribute('d', `M${now.map((p) => p.join(' ')).join('L')}Z`); $('#edge path').style.strokeDashoffset = 1 - io(seg(t, 1.6, 0.9)); $('#edge').style.opacity = t < 1.6 ? 0 : 1 - seg(t, 3.9, 0.4);
+  for (const e of ['#raw', '#clean']) { $(e).style.width = w + 'px'; $(e).style.height = h + 'px'; $(e).style.transform = onto(w, h, now); } $('#raw').style.opacity = seg(t, 2.6, 0.1); $('#clean').style.opacity = io(seg(t, 3.3, 0.8));
+  words($('#h1a'), ['You take', 'this photo.'], t, 0.35, 2.6); words($('#h1b'), ['You get', 'this page.'], t, 3.1);
+}
+function title(t) { show('title'); words($('#t1'), ['MASH OCR', 'Scan Engine'], t, 0.1); words($('#t2'), ['Scan it. Straighten it. Read it.'], t, 0.55); }
+// The real screen. Each step: [time, value]. The mouse, the camera and the picture all follow lists.
+let A;
+function plan() {
+  const p = S, far = [980, 640], N = p.drag.length;
+  A = {
+    cap: [[0, 'Choose any photo or PDF.'], [3.4, 'It finds the page by itself.'], [6.9, 'Not quite right? Drag a corner.'], [13.2, 'One click. Straight, front view.'], [17.6, 'Shadows gone. Pick your look.'], [23.6, 'Then it reads every line.'], [27.6, 'Names, dates and totals filled in.'], [33.2, 'Save a PDF you can search.']],
+    mouse: [[0, far], [1.0, far], [2.3, p.files], [3.6, p.files], [5.2, [860, 560]], [7.0, [860, 560]], [8.2, p.corner], [8.6, 'drag'], [12.4, p.corner], [13.4, p.corner], [14.5, p.apply], [17.6, p.apply], [18.4, p.bw], [19.4, p.bw], [20.0, p.grey], [20.9, p.grey], [21.6, p.magic], [23.2, p.magic], [24.2, p.read], [27.4, p.read], [28.6, [1010, 600]], [33.0, [1010, 600]], [34.2, p.save], [34.9, p.save], [35.9, p.pdf], [38, p.pdf]],
+    cam: [[0, [720, 405, 1]], [1.0, [720, 405, 1]], [2.3, [700, 300, 1.45]], [3.3, [700, 300, 1.45]], [3.31, [720, 405, 1]], [4.4, [530, 480, 1.55]], [7.2, [530, 480, 1.55]], [8.4, [430, 440, 1.55]], [12.6, [430, 440, 1.55]], [13.9, [900, 480, 1.25]], [14.9, [900, 480, 1.25]], [16.4, [720, 405, 1]], [17.4, [720, 405, 1]], [18.4, [900, 420, 1.2]], [23.4, [900, 420, 1.2]], [24.4, [720, 405, 1]], [27.4, [720, 405, 1]], [28.6, [1240, 560, 1.75]], [33.0, [1240, 560, 1.75]], [34.2, [720, 405, 1]], [35.1, [720, 405, 1]], [36.1, [760, 420, 1.5]], [37.6, [760, 420, 1.5]]],
+    clicks: [2.7, 14.8, 18.6, 20.2, 21.8, 24.5, 34.5, 36.4],
+    pic: [[0, 'start'], [2.2, 'start-hover'], [3.3, 'align', 0], [8.6, 'drag'], [12.4, 'align-back'], [14.4, 'apply-hover'], [15.0, 'look-magic', 0.6], [18.6, 'look-bw', 0.3], [20.2, 'look-grey', 0.3], [21.8, 'look-magic', 0.3], [26.4, 'text', 0.4], [28.9, 'scroll'], [34.5, 'save', 0.15], [35.8, 'save-hover'], [36.9, 'saved', 0.3]],
+  }; A.N = N;
+}
+const last = (l, t) => { let i = 0; while (i < l.length - 1 && l[i + 1][0] <= t) i++; return i; }, dragAt = (t) => Math.round((A.N - 1) * (t < 10.8 ? seg(t, 8.6, 1.7) : 1 - seg(t, 10.8, 1.5)));
+const path = (l, t, f) => { const i = last(l, t), a = l[i], b = l[i + 1] || a; let v = a[1], w = b[1]; if (v === 'drag') return f; if (w === 'drag') w = v; const k = io(seg(t, a[0], Math.max(0.001, b[0] - a[0]))); return v.map((n, j) => mix(n, w[j], k)); };
+const two = (n) => String(n).padStart(2, '0'), file = (n, t) => n === 'drag' ? `drag-${two(dragAt(clamp(t, 8.6, 12.39)))}` : n === 'scroll' ? `scroll-${two(Math.round(20 * io(seg(t, 28.9, 3.2))))}` : n;
+function app(t) {
+  show('app'); const c = last(A.cap, t); words($('#caption'), [A.cap[c][1]], t, A.cap[c][0], A.cap[c + 1] ? A.cap[c + 1][0] - 0.35 : 1e9);
+  const [cx, cy, z0] = path(A.cam, t), z = z0 * 1600 / 1440, x = clamp(800 - cx * z, 1600 - 1440 * z, 0), y = clamp(450 - cy * z, 900 - 810 * z, 0); $('#cam').style.transform = `translate(${x}px,${y}px) scale(${z})`;
+  const i = last(A.pic, t), [at, name, fade] = A.pic[i], prev = i ? file(A.pic[i - 1][1], at - 0.001) : name; use('#under', prev); use('#over', file(name, t)); $('#over').style.opacity = fade ? io(seg(t, at, fade)) : 1;
+  const k = seg(t, 24.7, 1.6), on = t > 24.7 && t < 26.4, [bx, by, bw, bh] = [308, 238, 441, 572]; $('#beam').style.cssText = `display:${on ? 'block' : 'none'};left:${bx}px;width:${bw}px;top:${by + bh * k}px`; $('#wash').style.cssText = `display:${on ? 'block' : 'none'};left:${bx}px;width:${bw}px;top:${by}px;height:${bh * k}px`;
+  const m = path(A.mouse, t, S.drag[dragAt(t)]), mx = 160 + x + m[0] * z, my = 142 + y + m[1] * z, press = Math.max(...A.clicks.map((q) => t < q ? seg(t, q - 0.12, 0.12) : 1 - seg(t, q, 0.18)), t > 8.5 && t < 12.4 ? 1 : 0);
+  $('#cursor').style.transform = `translate(${mx - 4}px,${my - 3}px) scale(${1.25 - press * 0.2})`; const hit = A.clicks.find((q) => t >= q && t < q + 0.5), r = hit === undefined ? 0 : out((t - hit) / 0.5); $('#ring').style.cssText = `display:${hit === undefined ? 'none' : 'block'};left:${mx - 60 * r}px;top:${my - 60 * r}px;width:${120 * r}px;height:${120 * r}px;opacity:${1 - r}`;
+}
+const use = (s, n) => { const e = $(s); if (e.dataset.n !== n) { e.dataset.n = n; e.replaceChildren(cache[s + n] ??= cache[n + '.png'].cloneNode()); } };
+const FOUR = [['licence', 'ID cards'], ['receipt', 'Receipts'], ['bangla', 'Bangla'], ['letter', 'Upside down']];
+function docs(t) {
+  show('docs'); words($('#d1'), ['It reads what you carry every day.'], t, 0);
+  if (!$('.doc')) FOUR.forEach(([f, n], i) => { const l = 96 + i * 448; $('#docs').insertAdjacentHTML('beforeend', `<div class="doc" style="left:${l}px"><div class="a" style="background-image:url(${src(f)}.jpg)"></div><div class="b" style="background-color:#22332c;background-image:url(${src(f)}-done.jpg)"></div><i style="position:absolute;top:0;bottom:0;width:5px;background:#2fd39a"></i></div><div class="name" style="left:${l}px">${n}</div>`); });
+  document.querySelectorAll('.doc').forEach((e, i) => { const k = io(seg(t, 1.5 + i * 0.75, 0.9)), a = out(seg(t, 0.2 + i * 0.1, 0.7)); e.style.transform = `translateY(${(1 - a) * 900}px)`; e.querySelector('.b').style.clipPath = `inset(0 ${100 - k * 100}% 0 0)`; const l = e.querySelector('i'); l.style.left = k * 384 - 2 + 'px'; l.style.opacity = k > 0 && k < 1 ? 1 : 0; });
+  document.querySelectorAll('.name').forEach((e, i) => { e.style.opacity = seg(t, 0.7 + i * 0.1, 0.4); });
+}
+function phone(t) { show('phone'); words($('#p1'), ['On your', 'phone too.'], t, 0.1); words($('#p2'), ['In the browser, your photos', 'stay on your device.'], t, 0.7); $('#ph').style.transform = `translateY(${(1 - out(seg(t, 0, 1))) * 1100}px)`; }
+function nums(t) { show('nums'); words($('#n0'), ['Tested, not guessed.'], t, 0); const k = out(seg(t, 0.4, 1.3)), v = [(99.9 * k).toFixed(1) + '%', `${Math.round(86 * k)}/86`, `${Math.round(20 * k)}/20`]; document.querySelectorAll('.num').forEach((e, i) => { e.textContent = v[i]; }); $('#n2').style.opacity = seg(t, 1.2, 0.5); }
+function end(t) { show('end'); const c = '/mash-ocr-scan-engine', n = Math.floor(seg(t, 0.2, 1.1) * c.length); $('#e0').textContent = c.slice(0, n) + (t < 1.6 || t % 1 < 0.5 ? '▌' : ''); words($('#e1'), ['Free and', 'open source.'], t, 1.4); words($('#e2'), ['MIT License', 'github.com/kdbn121/mash-ocr-scan-engine'], t, 2.0); }
+const CUTS = [[0, hero], [5.4, title], [8.2, app], [46.0, docs], [52.2, phone], [55.6, nums], [59.4, end]];
+window.seek = async (t) => { const [a, f] = CUTS[last(CUTS, t)]; f(t - a); await Promise.all([...document.images].filter((i) => i.offsetParent && i.src).map((i) => i.decode().catch(() => {}))); };
+window.ready = (async () => {
+  S = await (await fetch(src('steps.json'))).json(); plan();
+  const pics = ['start', 'start-hover', 'align', 'align-back', 'apply-hover', 'look-magic', 'look-bw', 'look-grey', 'text', 'save', 'save-hover', 'saved', ...Array.from({ length: S.drag.length }, (_, i) => `drag-${two(i)}`), ...Array.from({ length: 21 }, (_, i) => `scroll-${two(i)}`)].map((n) => n + '.png');
+  await Promise.all([...pics, ...FOUR.flatMap(([f]) => [`${f}.jpg`, `${f}-done.jpg`])].map(async (n) => { const i = new Image(); i.src = src(n); await i.decode(); cache[n] = i; }));
+  $('#photo').src = src('invoice.jpg'); $('#raw').src = src('invoice-raw.jpg'); $('#clean').src = src('invoice-done.jpg'); $('#ph img').src = src('phone.png'); await document.fonts.ready; return LENGTH;
+})();
+</script>

@@ -2,6 +2,16 @@
 
 A document scanner and OCR engine that runs on your own computer, server or phone browser. It finds the page in a photo, makes it straight, removes shadows, reads the text and fills in the fields. If the automatic alignment is not right, drag the corners yourself.
 
+[![Watch the 1 minute film](docs/poster.jpg)](docs/demo.mp4)
+
+**[Watch the film](docs/demo.mp4)** (1 minute, no sound). Every document in it is invented.
+
+![Dragging a corner, then one click to a straight page](docs/demo.gif)
+
+Top: the photo. Bottom: what comes out.
+
+![Four photos and the four straight pages made from them](docs/before-after.jpg)
+
 ## Start
 
 Node 22 or newer.
@@ -27,6 +37,16 @@ node src/cli.js photo.jpg --format txt,json,pdf
 - **Documents:** UK driving licence, passport and ID (check digits), private hire licences, motor insurance, MOT, V5C, DVLA summary, bank statement, VAT, National Insurance, invoices and receipts, with cross-checks.
 - **QR codes and barcodes:** with `--codes`.
 - **Files in:** JPG, PNG, WEBP, HEIC, PDF. **Files out:** searchable PDF, JPG, TXT, Markdown with tables, JSON.
+
+## Screens
+
+| Move the corners | Clean page |
+|---|---|
+| ![Aligning a page](docs/align.png) | ![The cleaned page](docs/clean.png) |
+| **Text and fields** | **Save** |
+| ![Text and fields](docs/read.png) | ![Ways to save](docs/save.png) |
+
+<img src="docs/phone.png" width="260" alt="The scanner on a phone">
 
 ## Accuracy, measured
 
@@ -58,3 +78,9 @@ These are generated photos, so real ones will do worse, above all with glare, bl
 | `npm run models:flatten` / `models:medium` | optional extra models |
 
 The engine uses WebAssembly, which works everywhere, small servers included. On a computer with 300 MB to spare, `npm run fast` installs the native runtime, which reads faster. See `SKILL.md` for use from code and `THIRD_PARTY_NOTICES.md` for credits.
+
+## Licence
+
+[MIT](LICENSE), copyright 2026 MASH (kdbn121). The reading models and npm packages keep their own licences, listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
+The film is made by `demo/record.mjs` (drives the real scanner) and `demo/render.mjs` (edits it).

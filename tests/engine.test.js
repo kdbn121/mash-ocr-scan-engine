@@ -60,3 +60,7 @@ test('barcodes are read', async () => {
   for (const ch of '*PD5017*') { [...C[ch]].forEach((n, i) => { const w = n === 'w' ? 9 : 3; if (i % 2 === 0) for (let y = 60; y < 240; y++) for (let k = 0; k < w; k++) im.data.set([0, 0, 0], (y * 900 + x + k) * 4); x += w; }); x += 3; }
   const r = await scanner.scan(im, { corners: 'none', turn: 0, codes: true }); assert.equal(r.pages[0].codes[0]?.text, 'PD5017');
 });
+
+test('a Bangla page comes out upright whichever way it was photographed', async () => {
+  for (const turn of [0, 90, 180, 270]) { const p = photograph('bangla', { ...small, seed: 20, turn }), a = await scanner.align(p.image, { lang: 'ben' }); assert.equal(a.turn, (360 - turn) % 360, `turned ${turn}`); }
+});
