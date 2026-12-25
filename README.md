@@ -20,10 +20,6 @@ Turn the sound on. 46 seconds. The screens are the real ones, and every document
 
 <!-- film:end -->
 
-[The one minute demo without sound](https://github.com/kdbn121/mash-ocr-scan-engine/raw/main/docs/demo.mp4) shows every step.
-
-![Dragging a corner, then one click to a straight page](docs/demo.gif)
-
 ![Four crooked photos, each with the finished page in front](docs/papers.jpg)
 
 ## Start
@@ -43,6 +39,10 @@ node src/cli.js photo.jpg --format txt,json,pdf
 
 ## What it does
 
+![Straight, clean, read, documents, codes, private](docs/signs/does.jpg)
+
+![What goes in, the engine, what comes out](docs/signs/files.jpg)
+
 - **Alignment:** two independent page finders, exact edge fitting, true paper shape, automatic turning and levelling. It refuses an outline that would cut text off, and says so when it is not sure.
 - **Manual alignment:** drag 4 corners or 4 sides, with a magnifier and a live result. Arrow keys work too.
 - **Looks:** clean colour, original, grey, black and white. Portraits and coloured cards keep their colour.
@@ -54,15 +54,16 @@ node src/cli.js photo.jpg --format txt,json,pdf
 
 ## Screens
 
-| Move the corners | Clean page |
+| | |
 |---|---|
-| ![Aligning a page](docs/align.png) | ![The cleaned page](docs/clean.png) |
-| **Text and fields** | **Save** |
-| ![Text and fields](docs/read.png) | ![Ways to save](docs/save.png) |
+| ![Moving the corners of the page](docs/signs/align.jpg) | ![The clean page](docs/signs/clean.jpg) |
+| ![Text and fields](docs/signs/read.jpg) | ![Ways to save](docs/signs/save.jpg) |
 
-<img src="docs/phone.png" width="260" alt="The scanner on a phone">
+![The scanner on a phone](docs/signs/phone.jpg)
 
 ## Accuracy, measured
+
+![99.9% of characters right, 74 of 74 fields right, 20 of 20 corners found](docs/signs/accuracy.jpg)
 
 `npm run bench` makes 20 "phone photos" of invented documents (angled, shadowed, noisy, sideways, upside down) with known text and corners.
 
@@ -98,3 +99,9 @@ The engine uses WebAssembly, which works everywhere, small servers included. On 
 [MIT](LICENSE), copyright 2026 MASH (kdbn121). The reading models and npm packages keep their own licences, listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 The film is made by `demo/record.mjs` (drives the real scanner) and `demo/render.mjs` (edits it). The two big pictures come from `demo/pictures.mjs`.
+
+<!-- sign:start -->
+![MASHWOOD CREATIONS, in fire coloured glass over broken blue glass](docs/signs/signature.jpg)
+
+The glass film and signs on this page are made with [`mash-tube-glass-effect-promo`](https://github.com/kdbn121/mash-mighty/tree/main/skills/mash-tube-glass-effect-promo).
+<!-- sign:end -->

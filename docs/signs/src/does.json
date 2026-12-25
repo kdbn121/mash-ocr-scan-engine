@@ -1,0 +1,52 @@
+{
+ "title": "What it *does*",
+ "sub": "From a crooked photo to words you can copy.",
+ "rows": [
+  [
+   {
+    "title": "Straight",
+    "lines": [
+     "Finds the page and makes it flat."
+    ],
+    "color": "orange"
+   },
+   {
+    "title": "Clean",
+    "lines": [
+     "Shadows go. Portraits keep their colour."
+    ],
+    "color": "gold"
+   },
+   {
+    "title": "Read",
+    "lines": [
+     "Each line, with a second opinion when it is hard."
+    ],
+    "color": "green"
+   }
+  ],
+  [
+   {
+    "title": "Documents",
+    "lines": [
+     "Licences, passports, MOT, insurance, invoices."
+    ],
+    "color": "aqua"
+   },
+   {
+    "title": "Codes",
+    "lines": [
+     "QR codes and barcodes."
+    ],
+    "color": "blue"
+   },
+   {
+    "title": "Private",
+    "lines": [
+     "Runs on your own computer, server or phone."
+    ],
+    "color": "orange"
+   }
+  ]
+ ]
+}

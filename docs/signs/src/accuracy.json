@@ -1,0 +1,31 @@
+{
+ "title": "*Measured*, not guessed",
+ "sub": "20 made up photos: angled, shadowed, noisy, sideways, upside down.",
+ "signs": [
+  {
+   "title": "Characters right",
+   "lines": [
+    "The old scanner: 77.5%"
+   ],
+   "number": "99.9%",
+   "color": "orange"
+  },
+  {
+   "title": "Fields right",
+   "lines": [
+    "The old scanner: 46 of 74"
+   ],
+   "number": "74 of 74",
+   "color": "gold"
+  },
+  {
+   "title": "Corners found",
+   "lines": [
+    "The old scanner did not look for them"
+   ],
+   "number": "20 of 20",
+   "color": "green"
+  }
+ ],
+ "foot": "Real photos do worse, above all with glare, blur or handwriting. A person must still check legal papers."
+}

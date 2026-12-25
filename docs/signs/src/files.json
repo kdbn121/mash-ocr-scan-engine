@@ -1,0 +1,28 @@
+{
+ "title": "What goes in, what *comes out*",
+ "sub": "",
+ "signs": [
+  {
+   "title": "In",
+   "lines": [
+    "JPG, PNG, WEBP, HEIC, PDF"
+   ],
+   "color": "orange"
+  },
+  {
+   "title": "Engine",
+   "lines": [
+    "Straighten, clean, read, check"
+   ],
+   "color": "gold"
+  },
+  {
+   "title": "Out",
+   "lines": [
+    "Searchable PDF, JPG, text, Markdown tables, JSON"
+   ],
+   "color": "green"
+  }
+ ],
+ "flow": true
+}
