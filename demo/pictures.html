@@ -1,0 +1,41 @@
+<!doctype html><meta charset="utf-8"><title>README pictures</title>
+<style>
+*{box-sizing:border-box;margin:0}body{width:2400px;background:#111c18;color:#f4f1e8;font-family:"Inter Display",Inter,sans-serif}
+section{position:relative;width:2400px;height:1350px;overflow:hidden;background:#111c18}
+h1{position:absolute;left:120px;font-weight:800;letter-spacing:-.035em;line-height:.98}
+.world{position:absolute;left:1640px;top:664px;transform-style:preserve-3d;transform:perspective(5200px) rotateX(56deg) rotateZ(-34deg)}
+.layer{position:absolute;transform-style:preserve-3d}.layer img{display:block;width:100%}
+.tag{position:absolute;left:120px;display:grid;grid-template-columns:64px 1fr;gap:26px;align-items:baseline;width:640px}
+.tag b{font:600 38px "JetBrains Mono",monospace;color:#2fd39a}.tag strong{display:block;font-size:46px;font-weight:700;letter-spacing:-.02em}.tag span{display:block;margin-top:6px;font-size:31px;line-height:1.35;color:#b9c9c1}
+.f{position:absolute;background:#f4f1e8;color:#14201b;padding:16px 24px;border-radius:8px;white-space:nowrap;box-shadow:0 26px 30px #0006}.f small{display:block;font-size:24px;font-weight:500;color:#4c5f56}.f em{font-style:normal;font-weight:700;font-size:40px;letter-spacing:-.01em}
+#lead{position:absolute;inset:0}
+.pair{position:absolute}.pair .p{position:absolute;background-size:cover;background-position:center;border-radius:10px}.pair img{position:absolute;box-shadow:0 34px 60px #000a}.pair div.n{position:absolute;white-space:nowrap;font-size:42px;font-weight:700;letter-spacing:-.01em}
+</style>
+<section id="layers">
+<h1 style="top:110px;font-size:112px">Photo in.<br>Finished page out.</h1>
+<svg id="lead" width="2400" height="1350"></svg>
+<div class="world" id="world"></div>
+<div id="tags"></div>
+</section>
+<section id="papers"><h1 style="top:92px;font-size:104px">Crooked photo behind. Finished page in front.</h1></section>
+<script>
+const D = './', W = 900, K = W / 2600, H = 2000 * K, $ = (s) => document.querySelector(s);
+window.ready = (async () => {
+  const S = await (await fetch(D + 'steps.json')).json(), q = S.photoQuad.map(([x, y]) => [x * K, y * K]), [pw, ph] = S.page, ch = H * 0.98, cw = ch * pw / ph, gap = 285;
+  const at = (z, x, y, w, h, html) => `<div class="layer" style="left:${x - W / 2}px;top:${y - H / 2}px;width:${w}px;height:${h}px;transform:translateZ(${z}px)">${html}</div>`;
+  const cx = (W - cw) / 2, cy = (H - ch) / 2, p = q.map((a) => a.join(' ')).join('L');
+  const field = (x, y, n, v) => `<div class="f" style="left:${x}px;top:${y}px"><small>${n}</small><em>${v}</em></div>`;
+  $('#world').innerHTML = at(-gap * 1.5, 0, 0, W, H, `<img src="${D}invoice.jpg" style="border-radius:10px"><i class="a" style="position:absolute;left:0;top:0"></i>`)
+    + at(-gap * 0.5, 0, 0, W, H, `<svg width="${W}" height="${H}" style="overflow:visible"><rect width="${W}" height="${H}" rx="10" fill="#2fd39a14" stroke="#2fd39a66" stroke-width="2"/><path d="M${p}Z" fill="#2fd39a40" stroke="#2fd39a" stroke-width="9" stroke-linejoin="round"/>${q.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="19" fill="#fff" stroke="#2fd39a" stroke-width="9"/>`).join('')}</svg><i class="a" style="position:absolute;left:0;top:0"></i>`)
+    + at(gap * 0.5, cx, cy, cw, ch, `<img src="${D}invoice-done.jpg" style="height:${ch}px;box-shadow:0 0 50px #0008"><i class="a" style="position:absolute;left:0;top:0"></i>`)
+    + at(gap * 1.5, cx, cy, cw, ch, field(0, 0, 'Seller', 'Northgate Studio') + field(0, 190, 'Invoice number', 'NS-20418') + field(330, 190, 'Date', '2026-12-14') + field(0, 350, 'Subtotal', '1620.00') + field(260, 350, 'Tax', '324.00') + field(0, 510, 'Total', '1944.00') + field(260, 510, 'Currency', 'GBP') + `<i class="a" style="position:absolute;left:0;top:0"></i>`);
+  const T = [['4', 'Fields filled in', 'Seller, date and totals, ready to check.'], ['3', 'Clean, straight page', 'Shadows gone. True paper shape.'], ['2', 'Page found', 'Four corners. Drag one if it is not right.'], ['1', 'Your photo', 'Taken at an angle is fine.']];
+  await document.fonts.ready; await Promise.all([...document.images].map((i) => i.decode()));
+  const a = [...document.querySelectorAll('.a')].reverse().map((e) => { const r = e.getBoundingClientRect(); return [r.left, r.top]; }); let lead = '';
+  $('#tags').innerHTML = T.map(([n, t, s], i) => { const y = 460 + i * 205; lead += `<path d="M790 ${y + 34}H${Math.max(830, a[i][0] - Math.max(70, Math.abs(a[i][1] - y - 34) * 0.6))}L${a[i][0]} ${a[i][1]}" fill="none" stroke="#5f766b" stroke-width="3"/><circle cx="${a[i][0]}" cy="${a[i][1]}" r="8" fill="#2fd39a"/>`; return `<div class="tag" style="top:${y}px"><b>${n}</b><div><strong>${t}</strong><span>${s}</span></div></div>`; }).join('');
+  $('#lead').innerHTML = lead;
+  const P = [['invoice', 'Invoices', 420, -4], ['licence', 'ID cards', 480, 0], ['receipt', 'Receipts', 330, 0], ['bangla', 'Bangla', 450, 0]];
+  P.forEach(([f, n, w], i) => { const x = 120 + i * 552, i0 = document.createElement('div'); i0.className = 'pair'; i0.style.cssText = `left:${x}px;top:330px`; i0.innerHTML = `<div class="p" style="left:0;top:0;width:504px;height:640px;background-image:url(${D}${f}.jpg);background-position:${f === 'licence' ? '8%' : f === 'bangla' ? '14%' : '50%'}"></div><img src="${D}${f}-done.jpg" style="width:${w}px;left:${504 - w + 26}px;top:${f === 'licence' ? 500 : f === 'bangla' ? 370 : f === 'receipt' ? 180 : 250}px"><div class="n" style="left:0;top:896px">${n}</div>`; $('#papers').append(i0); });
+  await Promise.all([...document.images].map((i) => i.decode()));
+})();
+</script>

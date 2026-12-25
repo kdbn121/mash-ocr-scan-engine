@@ -2,15 +2,15 @@
 
 A document scanner and OCR engine that runs on your own computer, server or phone browser. It finds the page in a photo, makes it straight, removes shadows, reads the text and fills in the fields. If the automatic alignment is not right, drag the corners yourself.
 
+![Your photo, the page it finds, the clean page and the fields, as four layers](docs/layers.jpg)
+
 [![Watch the 1 minute film](docs/poster.jpg)](docs/demo.mp4)
 
 **[Watch the film](docs/demo.mp4)** (1 minute, no sound). Every document in it is invented.
 
 ![Dragging a corner, then one click to a straight page](docs/demo.gif)
 
-Top: the photo. Bottom: what comes out.
-
-![Four photos and the four straight pages made from them](docs/before-after.jpg)
+![Four crooked photos, each with the finished page in front](docs/papers.jpg)
 
 ## Start
 
@@ -83,4 +83,4 @@ The engine uses WebAssembly, which works everywhere, small servers included. On 
 
 [MIT](LICENSE), copyright 2026 MASH (kdbn121). The reading models and npm packages keep their own licences, listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
-The film is made by `demo/record.mjs` (drives the real scanner) and `demo/render.mjs` (edits it).
+The film is made by `demo/record.mjs` (drives the real scanner) and `demo/render.mjs` (edits it). The two big pictures come from `demo/pictures.mjs`.
