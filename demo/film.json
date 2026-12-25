@@ -1,0 +1,86 @@
+{
+ "title": "MASH OCR|Scan Engine",
+ "colors": [
+  "#0a5cff",
+  "#05ffbd"
+ ],
+ "cool": true,
+ "sound": true,
+ "scenes": [
+  {
+   "seconds": 4.6,
+   "world": "structure",
+   "big": "Crooked photo.\nClean page.",
+   "style": [
+    "shatter",
+    "crystal"
+   ],
+   "color": [
+    "prism",
+    null
+   ]
+  },
+  {
+   "seconds": 8.6,
+   "world": "ribs",
+   "screen": "corner.mp4",
+   "text": "Pull a *corner*.",
+   "accent": "orange"
+  },
+  {
+   "seconds": 6,
+   "world": "ribs",
+   "screen": "straight.mp4",
+   "text": "One click. *Straight.*",
+   "accent": "gold"
+  },
+  {
+   "seconds": 6,
+   "world": "ribs",
+   "screen": "look.mp4",
+   "text": "Shadows *gone*.",
+   "accent": "aqua"
+  },
+  {
+   "seconds": 8.6,
+   "world": "ribs",
+   "screen": "read.mp4",
+   "text": "It *reads* every line.",
+   "accent": "orange"
+  },
+  {
+   "seconds": 6.8,
+   "world": "metal",
+   "cards": [
+    [
+     "English",
+     "Reads it."
+    ],
+    [
+     "বাংলা",
+     "Reads it too."
+    ],
+    [
+     "Your device",
+     "Photos stay on it."
+    ]
+   ],
+   "cardColor": "red"
+  },
+  {
+   "seconds": 5,
+   "world": "metal",
+   "big": "MASH OCR\nScan Engine",
+   "style": [
+    "steel",
+    "crystal"
+   ],
+   "color": [
+    null,
+    "orange"
+   ],
+   "text": "Free and open source. MASHWOOD CREATIONS",
+   "small": true
+  }
+ ]
+}

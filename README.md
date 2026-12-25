@@ -4,27 +4,23 @@ A document scanner and OCR engine that runs on your own computer, server or phon
 
 ![Your photo, the page it finds, the clean page and the fields, as four layers](docs/layers.jpg)
 
-<!-- space:start -->
-## Step inside
+<!-- film:start -->
+## Watch it
 
-https://github.com/user-attachments/assets/bf9554c7-5641-4714-98bb-8c091a1035fd
+https://github.com/user-attachments/assets/4c1dd03c-eae7-4812-8570-c8004ecb1979
 
-Turn the sound on. 24 seconds. [Download it in full size](https://github.com/kdbn121/mash-ocr-scan-engine/raw/main/docs/space.mp4).
+Turn the sound on. 46 seconds. The screens are the real ones, and every document in them is invented. [Download it in full size](https://github.com/kdbn121/mash-ocr-scan-engine/raw/main/docs/glass-film.mp4).
 
 | | |
 |---|---|
-| ![A crumpled invoice made of light turns in space](docs/space-1.webp) | ![A beam of light runs down the page](docs/space-2.webp) |
-| **1. A crumpled photo**<br>Any photo or PDF will do, even at an angle. | **2. The beam finds the page**<br>It looks for the four corners and for the curve of the paper. |
-| ![The real scan screen floats in space while a corner is pulled](docs/space-3.webp) | ![The words Search the words, in English and Bangla, made of light](docs/space-4.webp) |
-| **3. You stay in charge**<br>Not quite right? Pull a corner, press one button, and the page is straight. | **4. The words come off**<br>English and Bangla text you can search and copy. |
+| ![Crooked photo. Clean page. Written in rainbow and blue glass](docs/glass-1.webp) | ![A corner of the page is pulled into place on the real screen](docs/glass-2.webp) |
+| **1. Take the photo**<br>Any photo or PDF will do, even at an angle. | **2. You stay in charge**<br>Not quite right? Pull a corner. |
+| ![One click and the invoice is straight](docs/glass-3.webp) | ![The invoice fields fill in by themselves](docs/glass-4.webp) |
+| **3. One click**<br>The page is flat and straight. | **4. It reads every line**<br>English and Bangla text you can search and copy. |
 
-The light shapes are drawn. The floating screen is the real one, with real clicks.
+<!-- film:end -->
 
-<!-- space:end -->
-
-https://github.com/user-attachments/assets/f69d5d62-1a25-4608-8000-1b38d21bf7e3
-
-1 minute, no sound. Every document in it is invented. [Download it in full size](https://github.com/kdbn121/mash-ocr-scan-engine/raw/main/docs/demo.mp4).
+[The one minute demo without sound](https://github.com/kdbn121/mash-ocr-scan-engine/raw/main/docs/demo.mp4) shows every step.
 
 ![Dragging a corner, then one click to a straight page](docs/demo.gif)
 
