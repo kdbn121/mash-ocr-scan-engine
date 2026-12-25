@@ -1,4 +1,4 @@
-// The document readers and cross-checks (from the previous scanner version). No models needed.
+// The document readers and cross-checks (from the previous MASH scanner version). No models needed.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { parseUkLicenceFront, parsePhdLicence, parseMrz, findDates, findPostcode, findLicenceNumber, decodeLicenceNumber, mergeFields } from '../src/fields/parsers.js';

@@ -52,7 +52,7 @@ node src/cli.js photo.jpg --format txt,json,pdf
 
 `npm run bench` makes 20 "phone photos" of invented documents (angled, shadowed, noisy, sideways, upside down) with known text and corners.
 
-| | This engine | Previous Scanner Version (19 photos, no Bangla) |
+| | This engine | Previous MASH Scanner Version (19 photos, no Bangla) |
 |---|---|---|
 | Characters right | 99.9% | 77.5% |
 | Fields exactly right (driver and vehicle documents) | 74 of 74 | 46 of 74 |

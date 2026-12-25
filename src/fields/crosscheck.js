@@ -1,5 +1,6 @@
 // Automatic cross-checks on scanned (or driver-confirmed) details. Each problem becomes a flag
 // that staff see before approving. Flags never block on their own: a person decides.
+// Prepared by MASH.
 
 export const FLAG_TEXT = {
   low_confidence: 'The photo was hard to read. Check every field against the document.',

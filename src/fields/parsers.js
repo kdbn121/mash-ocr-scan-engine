@@ -1,5 +1,5 @@
 // Turns OCR text into fields. Every result is a PROPOSAL: the driver confirms or edits it,
-// then staff check it against the photo and approve.
+// then staff check it against the photo and approve. Prepared by MASH.
 //
 // v2.23 rebuild. Built for real phone photos, where the scanner often:
 //  - misreads field numbers ("1." as "l." or "|."), letters as digits and digits as letters,
