@@ -4,9 +4,9 @@ A document scanner and OCR engine that runs on your own computer, server or phon
 
 ![Your photo, the page it finds, the clean page and the fields, as four layers](docs/layers.jpg)
 
-[![Watch the 1 minute film](docs/poster.jpg)](docs/demo.mp4)
+https://github.com/user-attachments/assets/f69d5d62-1a25-4608-8000-1b38d21bf7e3
 
-**[Watch the film](docs/demo.mp4)** (1 minute, no sound). Every document in it is invented.
+1 minute, no sound. Every document in it is invented. [Download it in full size](https://github.com/kdbn121/mash-ocr-scan-engine/raw/main/docs/demo.mp4).
 
 ![Dragging a corner, then one click to a straight page](docs/demo.gif)
 
