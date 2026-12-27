@@ -1,6 +1,4 @@
-# Credits and licences
-
-Models in `models/`:
+# Licences of the files in `models/`
 
 | File | Source | Licence |
 |---|---|---|
@@ -11,5 +9,3 @@ Models in `models/`:
 | `medium/` (optional download) | PP-OCRv6 medium, from the light-ocr package | Apache-2.0 |
 
 The Apache-2.0 text is in `models/LICENSE-APACHE-2.0.txt`. npm packages keep their own licences.
-
-Ideas studied, no code copied: PaddleOCR and MinerU (text-map processing, reading order, tables), Tesseract (local thresholds, invisible PDF text), Umi-OCR (local-first screen, paragraph joining), paperless-ngx (document sorting, barcodes), funNLP (fact extraction from text). paperless-ngx is GPL-3.0 and MinerU has extra terms, so their code must not be pasted in here.

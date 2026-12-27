@@ -24,7 +24,7 @@ Turn the sound on. 46 seconds. The screens are the real ones, and every document
 
 ## Start
 
-Node 22 or newer.
+**Download first:** [Node.js 22 or newer](https://nodejs.org). The reading models are already in this repo.
 
 ```bash
 npm install
