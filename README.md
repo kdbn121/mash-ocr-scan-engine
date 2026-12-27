@@ -7,7 +7,7 @@ A document scanner and OCR engine that runs on your own computer, server or phon
 <!-- film:start -->
 ## Watch it
 
-https://github.com/user-attachments/assets/4c1dd03c-eae7-4812-8570-c8004ecb1979
+https://github.com/user-attachments/assets/6646ddfe-5f70-489d-838b-fe9931d82381
 
 Turn the sound on. 46 seconds. The screens are the real ones, and every document in them is invented. [Download it in full size](https://github.com/kdbn121/mash-ocr-scan-engine/raw/main/docs/glass-film.mp4).
 
